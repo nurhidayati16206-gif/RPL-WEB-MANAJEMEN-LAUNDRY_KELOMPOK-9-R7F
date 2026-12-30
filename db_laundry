@@ -1,0 +1,53 @@
+CREATE DATABASE db_laundry;
+USE db_laundry;
+
+CREATE TABLE pengguna (
+    id_pengguna INT(11) AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    peran ENUM('Kasir', 'Staf Operasional', 'Pemilik') NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE pelanggan (
+    id_pelanggan INT(11) AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    no_hp VARCHAR(20) NOT NULL,
+    alamat VARCHAR(255)
+) ENGINE=InnoDB;
+
+CREATE TABLE paket_layanan (
+    id_paket INT(11) AUTO_INCREMENT PRIMARY KEY,
+    nama_paket VARCHAR(50) NOT NULL,
+    satuan ENUM('kg', 'pcs') NOT NULL,
+    tarif_per_kg DECIMAL(10,2) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE transaksi (
+    id_transaksi INT(11) AUTO_INCREMENT PRIMARY KEY,
+    tanggal_masuk DATE NOT NULL,
+    berat DECIMAL(6,2) NOT NULL,
+    total_biaya DECIMAL(12,2) NOT NULL,
+    metode_pembayaran ENUM('Tunai', 'Transfer manual') NOT NULL,
+    status_pengerjaan ENUM('Diterima', 'Dicuci', 'Disetrika', 'Selesai') NOT NULL DEFAULT 'Diterima',
+    id_pelanggan INT(11) NOT NULL,
+    id_paket INT(11) NOT NULL,
+    id_kasir INT(11) NOT NULL,
+    CONSTRAINT fk_transaksi_pelanggan 
+        FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_transaksi_paket 
+        FOREIGN KEY (id_paket) REFERENCES paket_layanan(id_paket)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_transaksi_kasir 
+        FOREIGN KEY (id_kasir) REFERENCES pengguna(id_pengguna)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE nota (
+    id_nota INT(11) AUTO_INCREMENT PRIMARY KEY,
+    tanggal_cetak DATE NOT NULL,
+    id_transaksi INT(11) NOT NULL UNIQUE,
+    CONSTRAINT fk_nota_transaksi 
+        FOREIGN KEY (id_transaksi) REFERENCES transaksi(id_transaksi)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
